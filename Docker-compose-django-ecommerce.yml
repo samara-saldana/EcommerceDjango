@@ -1,0 +1,32 @@
+services:
+  db_django:
+    image: postgres:16-alpine
+    container_name: database_django_ec
+    restart: always
+    environment:
+      POSTGRES_DB: ${database_django}
+      POSTGRES_USER: ${database_user}
+      POSTGRES_PASSWORD: ${database_psw}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile-python-ecommerce.dev
+    container_name: ecommerce_backend
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app
+    working_dir: /app
+    command: python manage.py runserver 0.0.0.0:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db_django
+
+volumes:
+  postgres_data:
